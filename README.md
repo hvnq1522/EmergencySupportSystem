@@ -32,6 +32,9 @@ Hệ thống vận hành trên 4 giao diện chuyên biệt kết nối đồng 
 | **3. 115 Dispatch Web** | Trung tâm cấp cứu 115 | Bản đồ trực quan trạng thái xe (rảnh/bận); tự động gợi ý 3 xe gần nhất; tiếp nhận, phân loại mức độ ưu tiên (Triage) và điều xe. |
 | **4. Hospital ER Portal** | Bác sĩ khoa Cấp cứu | Tiếp nhận danh sách xe đang tới viện, thời gian dự kiến đến (ETA) và thông tin tình trạng nguy cấp của bệnh nhân để chuẩn bị trước. |
 
+
+- **Figma Prototype:** [Xem giao diện tổng quan — Emergency Support](https://www.figma.com/make/cOIYrXBIooBt7mazhP037k/Design-Emergency-Dashboards?t=NLRxaQ1DXE1DfCaY-1)
+
 ---
 
 ## 3. Khung sườn Dự án (Project Skeleton)
