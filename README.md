@@ -35,6 +35,58 @@ Hệ thống vận hành trên 4 giao diện chuyên biệt kết nối đồng 
 
 - **Figma Prototype:** [Xem giao diện tổng quan — Emergency Support](https://www.figma.com/make/cOIYrXBIooBt7mazhP037k/Design-Emergency-Dashboards?t=NLRxaQ1DXE1DfCaY-1)
 
+
+
+🔄 Luồng hoạt động chính (Main Flows)
+
+Hệ thống vận hành xuyên suốt 5 luồng nghiệp vụ khép kín từ lúc người dân gọi cấp cứu đến khi bàn giao bệnh nhân tại bệnh viện:
+
+| Luồng | Tên luồng | Tác nhân chính | Kết quả đầu ra |
+| :--- | :--- | :--- | :--- |
+| **L1** | Gọi SOS & Sơ cứu tức thì | Người dân ↔ Hệ thống | Tạo ca `NEW`, gửi GPS và mở hướng dẫn sơ cứu kèm âm thanh ngay lập tức |
+| **L2** | Phân loại & Điều phối xe | Trung tâm 115 ↔ Hệ thống | Gắn mức ưu tiên (Triage) và gợi ý 3 xe rảnh gần hiện trường nhất |
+| **L3** | Nhận ca & Dẫn đường tối ưu | Tài xế ↔ Hệ thống ↔ Người dân | Dẫn đường nhanh nhất, cập nhật GPS trực tiếp và ETA về bản đồ 115/Người dân |
+| **L4** | Truyền sinh hiệu trước khi tới viện | Y tế trên xe ↔ Bác sĩ ER | Gửi tình trạng nguy cấp & ETA để Khoa Cấp cứu chuẩn bị sẵn phòng hồi sức |
+| **L5** | Bàn giao & Đóng ca | Tài xế ↔ Bác sĩ ER ↔ Hệ thống | Đóng ca (`COMPLETED`), lưu trữ bảo mật và trả xe về trạng thái sẵn sàng |
+
+### Sơ đồ tuần tự tổng quan
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor ND as Người dân
+    participant SYS as Hệ thống trung tâm
+    actor D115 as Trung tâm 115
+    actor TX as Tài xế / Y tế trên xe
+    actor ER as Bác sĩ Khoa Cấp cứu
+
+    ND->>SYS: Bấm SOS 1 chạm (Gửi GPS + Triệu chứng)
+    SYS-->>ND: Mở sơ cứu từng bước (Có/Không) + Âm thanh trấn an
+    SYS->>D115: Đẩy cảnh báo SOS mới lên bản đồ
+    D115->>SYS: Phân loại Triage (Đỏ/Vàng/Xanh) & Tìm xe
+    SYS-->>D115: Đề xuất 3 xe rảnh gần nhất (Khoảng cách, ETA)
+    D115->>TX: Gửi lệnh điều phối (Đếm ngược nhận ca)
+    alt Tài xế chấp nhận
+        TX->>SYS: Nhận ca (EN_ROUTE_SCENE)
+    else Từ chối / Quá giờ
+        SYS->>TX: Tự động đẩy lệnh sang xe gần kế tiếp
+    end
+    TX->>SYS: Phát GPS liên tục theo tuyến nhanh nhất
+    SYS-->>ND: Cập nhật vị trí xe cấp cứu & ETA trực tiếp
+    TX->>SYS: Đã đón bệnh nhân & Nhập sinh hiệu (TRANSPORTING)
+    SYS->>ER: Đẩy hồ sơ nguy cấp + ETA lên ER Dashboard
+    alt Bệnh viện sẵn sàng
+        ER-->>SYS: Xác nhận & Chuẩn bị phòng cấp cứu
+    else Bệnh viện quá tải
+        ER-->>SYS: Yêu cầu chuyển tuyến sang bệnh viện dự phòng
+    end
+    TX->>SYS: Bàn giao bệnh nhân tại viện (COMPLETED)
+    ER-->>SYS: Xác nhận tiếp nhận chính thức
+    SYS->>SYS: Đóng ca, mã hóa lưu trữ & Trả xe về READY
+```
+
+> 📎 **Tài liệu chi tiết:** Xem mô tả từng bước, bảng 7 trạng thái ca cấp cứu và các luồng ngoại lệ tại [docs/mainflows.md](./docs/mainflows.md) *(hoặc sơ đồ luồng người dùng tại [docs/user-flow.png](./docs/user-flow.png))*.
+
 ---
 
 ## 3. Khung sườn Dự án (Project Skeleton)
